@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9f8">
+  <meta name="description" content="A flower made from all the little reasons I love you.">
+  <title>A Flower Made of Reasons</title>
+  <style>
+    :root {
+      --paper: #fff9f8;
+      --ink: #493640;
+      --muted: #927f86;
+      --rose: #a94f70;
+      --rose-soft: #c77b91;
+      --rose-deep: #7d4058;
+      --leaf: #637b66;
+      --line: #eedfe2;
+      --white: #fffefd;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--paper); }
+    body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    button:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; }
+    .screen { min-height: 100svh; }
+
+    /* Opening page */
+    .landing {
+      display: grid;
+      place-items: center;
+      padding: max(30px, env(safe-area-inset-top)) 22px max(30px, env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at 50% 42%, rgba(238, 205, 215, .34), transparent 58%), var(--paper);
+    }
+    .intro-card { width: min(560px, 100%); padding: clamp(28px, 7vw, 60px) 16px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--rose);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .2em;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+    h1, h2, p { margin-top: 0; }
+    .intro-card h1 {
+      margin: 0;
+      font: 400 clamp(42px, 9vw, 68px)/1.05 Georgia, "Times New Roman", serif;
+      letter-spacing: -.045em;
+    }
+    .intro-card h1 em, .flower-heading h2 em { color: var(--rose); font-weight: 400; }
+    .intro-copy {
+      max-width: 390px;
+      margin: 22px auto 0;
+      color: var(--muted);
+      font: 16px/1.8 Georgia, "Times New Roman", serif;
+    }
+    .intro-note { margin: 18px 0 28px; color: #a28d95; font-size: 11px; letter-spacing: .035em; }
+    .primary-btn, .secondary-btn {
+      min-height: 45px;
+      padding: 0 21px;
+      border: 1px solid var(--rose);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .primary-btn {
+      color: white;
+      background: var(--rose);
+      box-shadow: 0 7px 20px rgba(169, 79, 112, .12);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .035em;
+    }
+    .primary-btn:hover { background: var(--rose-deep); transform: translateY(-1px); }
+    .secondary-btn {
+      color: #765563;
+      background: rgba(255,254,253,.92);
+      border-color: var(--line);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .secondary-btn:hover { background: white; border-color: #d9bac4; }
+
+    /* Main reading page */
+    .flower-screen { display: none; padding: 14px 16px 52px; }
+    .flower-screen.active { display: block; animation: enter .35s ease both; }
+    @keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+    .topbar {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn { border: 0; padding: 10px 0; color: var(--muted); background: transparent; cursor: pointer; font-size: 12px; }
+    .topbar-label { color: #a58f97; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    .flower-heading { margin: 18px auto 10px; text-align: center; }
+    .flower-heading .eyebrow { margin-bottom: 10px; }
+    .flower-heading h2 {
+      margin: 0;
+      font: 400 clamp(32px, 6vw, 48px)/1.12 Georgia, "Times New Roman", serif;
+      letter-spacing: -.035em;
+    }
+    .flower-heading p {
+      max-width: 520px;
+      margin: 12px auto 0;
+      color: var(--muted);
+      font: 14px/1.65 Georgia, "Times New Roman", serif;
+    }
+    .flower-wrap { width: min(900px, 100%); margin: 20px auto 0; }
+
+    /* The flower has no illustration or petal fill: the sentence blocks are the petals. */
+    .word-lily {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 8px;
+      row-gap: 12px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .petal {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 7px;
+      padding: 7px 3px;
+      text-align: center;
+    }
+    .petal--top { grid-column: 2 / 4; width: 80%; justify-self: center; }
+    .petal--left-one { grid-column: 1 / 3; width: 94%; justify-self: end; }
+    .petal--right-one { grid-column: 3 / 5; width: 94%; justify-self: start; }
+    .petal--left-two { grid-column: 1 / 3; width: 94%; justify-self: end; }
+    .petal--right-two { grid-column: 3 / 5; width: 94%; justify-self: start; }
+    .petal--bottom { grid-column: 2 / 4; width: 80%; justify-self: center; }
+    .reason-line {
+      display: block;
+      width: var(--line-width, 92%);
+      max-width: 100%;
+      min-width: 0;
+      margin: 0 auto;
+      padding: 2px 1px;
+      border: 0;
+      border-radius: 4px;
+      color: var(--petal-ink, var(--rose-deep));
+      background: transparent;
+      font: 500 14px/1.48 Georgia, "Times New Roman", serif;
+      text-align: center;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      hyphens: auto;
+      cursor: pointer;
+    }
+    .reason-line:hover { color: #51283b; text-decoration: underline; text-decoration-color: rgba(169,79,112,.35); text-underline-offset: 3px; }
+    .petal--top, .petal--bottom { --petal-ink: #9a4b67; }
+    .petal--left-one { --petal-ink: #a95873; }
+    .petal--right-one { --petal-ink: #86536e; }
+    .petal--left-two { --petal-ink: #ad647c; }
+    .petal--right-two { --petal-ink: #94566f; }
+    .flower-centre {
+      grid-column: 2 / 4;
+      justify-self: center;
+      width: fit-content;
+      max-width: 90%;
+      margin: -2px 0;
+      color: #a8754e;
+      font: italic 13px/1.5 Georgia, "Times New Roman", serif;
+      text-align: center;
+    }
+    .word-stem {
+      width: min(250px, 70%);
+      margin: 16px auto 0;
+      color: var(--leaf);
+      text-align: center;
+      font: italic 12px/1.8 Georgia, "Times New Roman", serif;
+    }
+    .word-stem span { display: block; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; margin: 25px auto 0; }
+    .helper { max-width: 430px; margin: 12px auto 0; color: #a18d95; font-size: 11px; line-height: 1.6; text-align: center; }
+    .closing-line { margin: 22px 0 0; color: #987f88; font: italic 14px Georgia, "Times New Roman", serif; text-align: center; }
+
+    /* Readable sentence and all-reasons dialogs */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(59, 40, 49, .28);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .18s ease, visibility .18s ease;
+    }
+    .modal.open { opacity: 1; visibility: visible; }
+    .dialog {
+      position: relative;
+      width: min(500px, 100%);
+      max-height: min(84svh, 760px);
+      overflow: auto;
+      padding: 42px 25px 27px;
+      border: 1px solid #f0dfe2;
+      border-radius: 14px;
+      background: var(--white);
+      box-shadow: 0 18px 60px rgba(75,46,59,.15);
+      text-align: center;
+    }
+    .close-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      color: #896d78;
+      background: transparent;
+      font-size: 25px;
+      cursor: pointer;
+    }
+    .modal-label { margin: 0 0 15px; color: var(--rose); font-size: 9px; font-weight: 750; letter-spacing: .19em; text-transform: uppercase; }
+    #modalReason { margin: 0; color: #523b45; font: 400 clamp(22px, 5vw, 30px)/1.45 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+    .modal-foot { margin: 18px 0 0; color: #a58e96; font: italic 12px Georgia, serif; }
+    .list-dialog { text-align: left; padding-left: 22px; padding-right: 22px; }
+    .list-dialog .modal-label { text-align: center; }
+    #allReasons { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+    #allReasons li { border-top: 1px solid #f0e6e7; }
+    #allReasons button {
+      display: block;
+      width: 100%;
+      padding: 13px 2px;
+      border: 0;
+      color: #59434c;
+      background: transparent;
+      font: 15px/1.58 Georgia, "Times New Roman", serif;
+      text-align: left;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    #allReasons button:hover { color: var(--rose); }
+
+    @media (max-width: 600px) {
+      .flower-screen { padding: 10px 12px 42px; }
+      .topbar-label { font-size: 9px; }
+      .flower-heading { margin-top: 15px; }
+      .flower-heading p { max-width: 350px; font-size: 13px; }
+      .flower-wrap { margin-top: 18px; }
+      .word-lily { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5px; row-gap: 10px; }
+      .petal { gap: 6px; padding: 5px 1px; }
+      .petal--top, .petal--bottom { grid-column: 1 / 3; width: 82%; }
+      .petal--left-one, .petal--left-two { grid-column: 1; width: 100%; justify-self: stretch; }
+      .petal--right-one, .petal--right-two { grid-column: 2; width: 100%; justify-self: stretch; }
+      .reason-line { font-size: 13px; line-height: 1.5; padding: 2px 0; }
+      .flower-centre { grid-column: 1 / 3; }
+      .word-stem { margin-top: 14px; font-size: 11px; }
+      .secondary-btn { min-height: 41px; padding: 0 14px; }
+    }
+    @media (max-width: 360px) {
+      .reason-line { font-size: 12.5px; }
+      .word-lily { column-gap: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="screen landing" id="landing" aria-labelledby="introTitle">
+      <div class="intro-card">
+        <p class="eyebrow">A little something, made for you</p>
+        <h1 id="introTitle">For <em id="personHeading">my favourite person</em>.</h1>
+        <p class="intro-copy">I wish I could send you a real bouquet, but since I can’t, here’s one made from all the little reasons I love you. Sorry it isn’t as pretty as a real one, but I hope you can feel the love behind every word.</p>
+        <p class="intro-note">Every word is here for a reason. Every reason is yours.</p>
+        <button class="primary-btn" id="openFlower" type="button">Open your flower <span aria-hidden="true">♡</span></button>
+      </div>
+    </section>
+
+    <section class="screen flower-screen" id="flowerScreen" aria-labelledby="flowerTitle">
+      <nav class="topbar" aria-label="Page navigation">
+        <button class="back-btn" id="backToStart" type="button">← Back to the note</button>
+        <span class="topbar-label">Made with love</span>
+      </nav>
+      <header class="flower-heading">
+        <p class="eyebrow">A thousand little things</p>
+        <h2 id="flowerTitle">A flower made of <em>you.</em></h2>
+        <p>Every petal is made from complete sentences. Read them right here — no turning your phone and no zooming needed.</p>
+      </header>
+
+      <div class="flower-wrap">
+        <div class="word-lily" id="wordLily" aria-label="A lily-shaped arrangement made entirely from reasons"></div>
+        <div class="word-stem" aria-hidden="true">
+          <span>and all the little things</span>
+          <span>that make you, you</span>
+          <span>and a thousand reasons more</span>
+        </div>
+        <div class="controls">
+          <button class="secondary-btn" id="randomReason" type="button">Pick a reason ♡</button>
+          <button class="secondary-btn" id="readAll" type="button">Read all the reasons</button>
+        </div>
+        <p class="helper">Tap any sentence to read it larger, or choose “Read all the reasons” for the complete collection.</p>
+        <p class="closing-line">And even this flower couldn't hold every reason.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="reasonModal" role="dialog" aria-modal="true" aria-labelledby="modalReason">
+    <div class="dialog">
+      <button class="close-btn" id="closeModal" type="button" aria-label="Close">×</button>
+      <p class="modal-label">One of my favourite reasons</p>
+      <p id="modalReason">Your reason will appear here.</p>
+      <p class="modal-foot">And there are so many more.</p>
+      <button class="primary-btn" id="anotherReason" type="button" style="margin-top:22px">Read another reason ♡</button>
+    </div>
+  </div>
+
+  <div class="modal" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+    <div class="dialog list-dialog">
+      <button class="close-btn" id="closeList" type="button" aria-label="Close">×</button>
+      <p class="modal-label" id="listTitle">Every little reason</p>
+      <ol id="allReasons"></ol>
+    </div>
+  </div>
+
+  <script>
+    // Personalise these values, then replace the examples with your own words.
+    const PERSON_NAME = "my favourite person";
+    const REASONS = [
+      "I love the way your smile can make even an ordinary day feel special.",
+      "I love how your laugh makes me smile even when I am having a difficult day.",
+      "I love how you remember the tiniest details that most people would forget.",
+      "I love how being around you makes everything feel a little lighter.",
+      "I love your kind heart and the way you care about the people around you.",
+      "I love how you can make me laugh without even trying.",
+      "I love the little expressions you make when you are excited about something.",
+      "I love how you listen to my stories, even the ones that go on forever.",
+      "I love how comfortable silence feels when I am sitting next to you.",
+      "I love how your eyes light up when you talk about something you enjoy.",
+      "I love that I can be completely myself when I am with you.",
+      "I love the thoughtfulness behind all the little things you do.",
+      "I love how one message from you can change the mood of my entire day.",
+      "I love your honesty and the way you speak from your heart.",
+      "I love how you make the smallest moments turn into memories I want to keep.",
+      "I love the way you carry yourself and the quiet confidence you have.",
+      "I love your silly jokes, even the ones I pretend not to find funny.",
+      "I love how there is always something new for me to discover about you.",
+      "I love how you make me want to become a kinder and better person.",
+      "I love the warmth I feel whenever you give me a hug.",
+      "I love how you notice when something is wrong, even when I say I am fine.",
+      "I love your little habits that are so uniquely and completely you.",
+      "I love how you can make a normal moment feel like my favourite memory.",
+      "I love your patience and the way you try to understand me.",
+      "I love how passionate you become about the things that matter to you.",
+      "I love the sound of your voice and how familiar it has become to me.",
+      "I love how thoughtful you are, even when you do not realise it.",
+      "I love how you make people feel seen, heard, and appreciated.",
+      "I love all the memories we have already made together.",
+      "I love knowing that there are still so many little moments waiting for us.",
+      "I love the person you are, not just the things you do for me.",
+      "Most of all, I love that you are simply you."
+    ];
+
+    const PETALS = [
+      { className: "petal--top", color: "#9a4b67" },
+      { className: "petal--left-one", color: "#a95873" },
+      { className: "petal--right-one", color: "#86536e" },
+      { className: "petal--left-two", color: "#ad647c" },
+      { className: "petal--right-two", color: "#94566f" },
+      { className: "petal--bottom", color: "#9a4b67" }
+    ];
+
+    const $ = id => document.getElementById(id);
+    let lastReason = -1;
+
+    $("personHeading").textContent = PERSON_NAME;
+
+    function showReason(index) {
+      if (!Number.isInteger(index) || index < 0 || index >= REASONS.length) return;
+      lastReason = index;
+      $("modalReason").textContent = REASONS[index];
+      $("reasonModal").classList.add("open");
+      $("closeModal").focus();
+    }
+
+    function closeReason() { $("reasonModal").classList.remove("open"); }
+
+    function pickRandomReason() {
+      if (!REASONS.length) return;
+      let index = Math.floor(Math.random() * REASONS.length);
+      if (REASONS.length > 1 && index === lastReason) index = (index + 1) % REASONS.length;
+      showReason(index);
+    }
+
+    function renderReasons() {
+      const lily = $("wordLily");
+      const allReasons = $("allReasons");
+      lily.replaceChildren();
+      allReasons.replaceChildren();
+
+      const baseCount = Math.floor(REASONS.length / PETALS.length);
+      const extraCount = REASONS.length % PETALS.length;
+      let reasonIndex = 0;
+      PETALS.forEach((petal, petalIndex) => {
+        const group = document.createElement("section");
+        group.className = `petal ${petal.className}`;
+        group.setAttribute("aria-label", `Petal ${petalIndex + 1}`);
+
+        const countForThisPetal = baseCount + (petalIndex < extraCount ? 1 : 0);
+        const reasonsInPetal = REASONS.slice(reasonIndex, reasonIndex + countForThisPetal);
+        reasonsInPetal.forEach((reason, itemIndex) => {
+          const index = reasonIndex + itemIndex;
+          const button = document.createElement("button");
+          const profiles = ["84%", "91%", "98%", "100%", "94%", "86%"];
+          button.type = "button";
+          button.className = "reason-line";
+          button.style.setProperty("--line-width", profiles[itemIndex]);
+          button.style.setProperty("--petal-ink", petal.color);
+          button.textContent = reason;
+          button.setAttribute("aria-label", `Read reason ${index + 1}: ${reason}`);
+          button.addEventListener("click", () => showReason(index));
+          group.appendChild(button);
+
+          const li = document.createElement("li");
+          const listButton = document.createElement("button");
+          listButton.type = "button";
+          listButton.textContent = `${index + 1}. ${reason}`;
+          listButton.addEventListener("click", () => {
+            $("listModal").classList.remove("open");
+            showReason(index);
+          });
+          li.appendChild(listButton);
+          allReasons.appendChild(li);
+        });
+        lily.appendChild(group);
+        reasonIndex += reasonsInPetal.length;
+      });
+
+      const centre = document.createElement("p");
+      centre.className = "flower-centre";
+      centre.textContent = "the heart of it all is you";
+      lily.insertBefore(centre, lily.children[3] || null);
+    }
+
+    $("openFlower").addEventListener("click", () => {
+      $("landing").style.display = "none";
+      $("flowerScreen").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    $("backToStart").addEventListener("click", () => {
+      $("flowerScreen").classList.remove("active");
+      $("landing").style.display = "grid";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    $("randomReason").addEventListener("click", pickRandomReason);
+    $("anotherReason").addEventListener("click", pickRandomReason);
+    $("readAll").addEventListener("click", () => $("listModal").classList.add("open"));
+    $("closeModal").addEventListener("click", closeReason);
+    $("closeList").addEventListener("click", () => $("listModal").classList.remove("open"));
+    $("reasonModal").addEventListener("click", event => { if (event.target === $("reasonModal")) closeReason(); });
+    $("listModal").addEventListener("click", event => { if (event.target === $("listModal")) $("listModal").classList.remove("open"); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeReason();
+        $("listModal").classList.remove("open");
+      }
+    });
+
+    renderReasons();
+  </script>
+</body>
+</html>
